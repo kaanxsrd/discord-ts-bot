@@ -213,7 +213,8 @@ export class Bot extends Client {
 		await this.syncEmojis(client);
 		await this.syncCommands(client);
 
-		this.log.success(`ready as ${client.user.tag}: ${this.commands.size} commands, ${client.guilds.cache.size} servers`);
+		const servers = client.guilds.cache.size;
+		this.log.success(`ready as ${client.user.tag}: ${this.commands.size} commands, ${servers} ${servers === 1 ? 'server' : 'servers'}`);
 	}
 
 	private async syncEmojis(client: Client<true>) {

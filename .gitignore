@@ -8,3 +8,4 @@ node_modules
 Thumbs.db
 .idea
 .vscode
+tools/readme-images/.example

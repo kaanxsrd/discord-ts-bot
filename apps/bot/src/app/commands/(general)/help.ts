@@ -20,14 +20,16 @@ export default defineCommand({
 			return ctx.respond.reply(explain(command, prefix));
 		}
 
+		// `remind` is only the group of `remind add` and `remind list`
+		const listed = usable.filter((c) => !usable.some((other) => other.name.startsWith(`${c.name} `)));
 		const container = new Container().addHeading('Commands');
-		for (const [category, commands] of Map.groupBy(usable, (c) => c.category ?? 'other')) {
+		for (const [category, commands] of Map.groupBy(listed, (c) => c.category ?? 'other')) {
 			container.addText(`**${titleCase(category)}**\n${commands.map((c) => `\`${c.name}\` ${c.description}`).join('\n')}`);
 		}
 		container.addSubtext(`Use them as \`/name\` or \`${prefix}name\``).addSelectMenu(
 			replay('help', ctx.user.id).select(
 				'command',
-				usable.map((c) => ({ label: c.name, value: c.name, description: c.description })),
+				listed.map((c) => ({ label: c.name, value: c.name, description: c.description })),
 				'Explain a command',
 			),
 		);

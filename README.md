@@ -1,15 +1,119 @@
-# discord-ts-bot
+<div align="center">
 
-A template for Discord bots on [Bun](https://bun.sh), in TypeScript. Clone it, put in a token, and write commands.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.webp">
+  <img alt="discord-ts-bot: Write a file. Get a command." src="docs/assets/banner-light.webp" width="100%">
+</picture>
 
-- **A file is a command.** `app/commands/(general)/ping.ts` is `/ping`, and the same goes for buttons, modals, context menus, events and crons.
-- **One command, both ways.** Declare the options once: it works as `/purge 20` and as `!purge 20`, with the same code.
-- **Components V2 replies** with a small builder, and panels that survive restarts without any handler code.
-- **Postgres is the only service.** [Drizzle](https://orm.drizzle.team) for your tables, and [groundwork](https://github.com/kaanxsrd/groundwork) for server settings, durable jobs and the audit log. No Redis.
-- **Hot reload** that swaps commands without reconnecting, and keeps the old version when you save a typo.
-- **Testable without a token.** `bun test` runs the whole bot against a fake Discord and a real database.
+<br>
 
-## Start
+**A template for Discord bots in TypeScript: file-based routing, one command for slash and prefix, replies with buttons and menus, and reminders that survive a restart. Postgres is the only service you run.**
+
+<br>
+
+[![CI](https://img.shields.io/github/actions/workflow/status/kaanxsrd/discord-ts-bot/ci.yml?branch=main&style=flat-square&label=CI&logo=githubactions&logoColor=white)](https://github.com/kaanxsrd/discord-ts-bot/actions/workflows/ci.yml)
+[![Bun 1.4](https://img.shields.io/badge/runtime-Bun_1.4-f9f1e1?style=flat-square&logo=bun&logoColor=black)](https://bun.sh)
+[![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![discord.js 14](https://img.shields.io/badge/discord.js-14-5865f2?style=flat-square&logo=discord&logoColor=white)](https://discord.js.org)
+<br>
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Drizzle-4169e1?style=flat-square&logo=postgresql&logoColor=white)](https://orm.drizzle.team)
+[![groundwork](https://img.shields.io/badge/jobs_%26_settings-groundwork-6366f1?style=flat-square)](https://github.com/kaanxsrd/groundwork)
+[![Biome](https://img.shields.io/badge/lint-Biome-60a5fa?style=flat-square&logo=biome&logoColor=white)](https://biomejs.dev)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-8b7cf6?style=flat-square)](LICENSE)
+
+**[Quick start](#quick-start)** ·
+**[Your first command](#your-first-command)** ·
+**[What's in it](#whats-in-it)** ·
+**[Deploy](#deploy)** ·
+**[Architecture](ARCHITECTURE.md)**
+
+</div>
+
+<br>
+
+<img alt="The file dice.ts in an editor, next to a Discord channel where /dice and !dice 20 both answer with a roll and a Roll again button" src="docs/assets/example.webp" width="100%">
+
+<table>
+  <tr>
+    <td width="50%"><img alt="The /help command: every command by category, and a menu to explain one" src="docs/assets/help.webp"></td>
+    <td width="50%"><img alt="The /settings panel with the prefix and the log channel, and the question /purge asks before it deletes messages" src="docs/assets/settings.webp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Every command, from the files themselves.</sub></td>
+    <td align="center"><sub>Settings per server, and a question before anything is deleted.</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img alt="The /remind list command: five reminders, each with a Cancel button, and page buttons below" src="docs/assets/reminders.webp"></td>
+    <td width="50%"><img alt="A reported message in the log channel: who wrote it, who reported it, the reason and the text" src="docs/assets/report.webp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Reminders are stored, so a restart loses none.</sub></td>
+    <td align="center"><sub>Log entries you can still read when the member has left.</sub></td>
+  </tr>
+</table>
+
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+
+**A file is a command**<br>
+`commands/(general)/ping.ts` is `/ping`, and `remind/add.ts` is `/remind add`. Buttons, modals, context menus, events and crons work the same way.
+
+</td>
+    <td width="50%" valign="top">
+
+**Slash and prefix, once**<br>
+Declare the options once. `/purge 20` and `!purge 20` run the same code, with the same limits, permissions and cooldown.
+
+</td>
+  </tr>
+  <tr>
+    <td valign="top">
+
+**Buttons without handlers**<br>
+A button can run its command again with other options: the next page, another roll. Everything it needs is in the button, so it still works after a restart.
+
+</td>
+    <td valign="top">
+
+**Hot reload you can trust**<br>
+Saving swaps your files in without reconnecting. Save a typo, and the bot keeps running the version that worked.
+
+</td>
+  </tr>
+  <tr>
+    <td valign="top">
+
+**Only Postgres**<br>
+[Drizzle](https://orm.drizzle.team) for your tables, and [groundwork](https://github.com/kaanxsrd/groundwork) for server settings, jobs that survive a restart and an audit log. No Redis.
+
+</td>
+    <td valign="top">
+
+**Tests without a token**<br>
+`bun test` runs the whole bot against a fake Discord and a real database. Send it a message or a click, and check what it answers.
+
+</td>
+  </tr>
+  <tr>
+    <td valign="top">
+
+**Clear when it can't start**<br>
+A missing variable, a refused token or an intent that isn't turned on gives a short message that says what to fix, not a stack trace.
+
+</td>
+    <td valign="top">
+
+**One bot or several**<br>
+Each folder in `apps/` is a bot with its own process. They share the packages and the database, and one that crashes is started again.
+
+</td>
+  </tr>
+</table>
+
+## Quick start
 
 You need [Bun](https://bun.sh) 1.4.2 or newer, and Docker or a Postgres of your own.
 
@@ -32,7 +136,54 @@ bun dev
 
 Try `/ping`, `/help`, `/settings` and `/remind add`.
 
+## Your first command
+
+```ts
+// apps/bot/src/app/commands/(fun)/dice.ts
+import { Container, defineCommand, replay } from '@vante/core';
+
+export default defineCommand({
+	description: 'Rolls a die',
+	options: [
+		{ name: 'sides', type: 'integer', description: 'Sides', min: 2, max: 1000 },
+	],
+	async execute(ctx) {
+		const sides = ctx.options.getInteger('sides') ?? 6;
+		const roll = 1 + Math.floor(Math.random() * sides);
+
+		const panel = replay('dice', ctx.user.id);
+		await ctx.respond.reply(
+			new Container()
+				.addHeading(`You rolled ${roll}`)
+				.addButtons(panel.button({ label: 'Roll again' }, { sides })),
+		);
+	},
+});
+```
+
+Save it. `bun dev` registers `/dice`, `!dice 20` works too, and the button needs nothing more. That's the picture at the top.
+
+<img alt="The log of bun dev: a new file is loaded in milliseconds, a typo is reported while the previous version keeps running, and the fixed file is loaded again" src="docs/assets/reload.webp" width="100%">
+
 ## What's in it
+
+| File | Shows |
+| --- | --- |
+| `commands/(general)/ping.ts` | The smallest command, and a button that runs it again |
+| `commands/(general)/help.ts` | Autocomplete, and a menu that fills in an option |
+| `commands/(admin)/settings.ts` | Server settings, and a panel with its handlers in the command |
+| `commands/(moderation)/purge.ts` | Permissions, a confirmation, the audit log |
+| `commands/(utility)/remind/` | Subcommands, pages, a plugin, a durable job |
+| `commands/(root)/eval.ts` | A command only you can run |
+| `contexts/report-message.ts`, `modals/report.ts` | A context menu that opens a modal, and log cards |
+| `components/reminder/cancel.ts` | A button that still works after a restart |
+
+Delete what you don't need. For reminders that's `commands/(utility)/remind/`, `components/reminder/`, `packages/@plugin/reminders/`, `tests/reminders.test.ts`, the table in `packages/@repo/db/src/schema/`, and the lines that name them in `main.ts`, `schema/index.ts` and the two `package.json` files. Then run `bun install` and `bun db:generate`.
+
+<details>
+<summary><b>Project layout</b></summary>
+
+<br>
 
 ```
 apps/bot/src/
@@ -56,45 +207,10 @@ packages/
 assets/emojis/         an image here is an emoji in code: appEmojis.approve
 scripts/               supervisor, migrations, icons
 tests/                 the bot against a fake Discord
+tools/readme-images/   draws the pictures above
 ```
 
-Each example shows one thing:
-
-| File | Shows |
-| --- | --- |
-| `commands/(general)/ping.ts` | The smallest command, and a button that runs it again |
-| `commands/(general)/help.ts` | Autocomplete, and a menu that fills in an option |
-| `commands/(admin)/settings.ts` | Server settings, and a panel with its handlers in the command |
-| `commands/(moderation)/purge.ts` | Permissions, a confirmation, the audit log |
-| `commands/(utility)/remind/` | Subcommands, pages, a plugin, a durable job |
-| `commands/(root)/eval.ts` | A command only you can run |
-| `contexts/report-message.ts`, `modals/report.ts` | A context menu that opens a modal, and log cards |
-| `components/reminder/cancel.ts` | A button that still works after a restart |
-
-Delete what you don't need. For reminders that's `commands/(utility)/remind/`, `components/reminder/`, `packages/@plugin/reminders/`, `tests/reminders.test.ts`, the table in `packages/@repo/db/src/schema/`, and the lines that name them in `main.ts`, `schema/index.ts` and the two `package.json` files. Then run `bun install` and `bun db:generate`.
-
-How the pieces work, and when to use which, is in [ARCHITECTURE.md](ARCHITECTURE.md).
-
-## A command
-
-```ts
-// apps/bot/src/app/commands/(fun)/dice.ts
-import { Container, defineCommand, replay } from '@vante/core';
-
-export default defineCommand({
-	description: 'Rolls a die',
-	options: [{ name: 'sides', type: 'integer', description: 'How many sides', min: 2, max: 1000 }],
-	async execute(ctx) {
-		const sides = ctx.options.getInteger('sides') ?? 6;
-		const roll = 1 + Math.floor(Math.random() * sides);
-
-		const again = replay('dice', ctx.user.id).button({ label: 'Roll again' }, { sides });
-		await ctx.respond.reply(new Container().addHeading(`You rolled ${roll}`).addButtons(again));
-	},
-});
-```
-
-Save it. `bun dev` registers `/dice`, `!dice 20` works too, and the button needs nothing more.
+</details>
 
 ## Commands
 
@@ -127,6 +243,23 @@ That runs Postgres and the bot, applies migrations on each start, and restarts b
 
 Without Docker, `bun install --production && bun start` with a `DATABASE_URL` does the same. Run it under systemd or whatever keeps your processes alive.
 
+## Make it yours
+
+This README and its pictures come along when you create a bot. Replace the README, and delete `docs/` and `tools/`. Then change the name and the author in `package.json`, and the framework's texts in `packages/@vante/core/src/strings.ts` if your bot isn't in English.
+
+## Documentation
+
+| Guide | What's inside |
+| --- | --- |
+| [Architecture](ARCHITECTURE.md) | How a file becomes a command, which kind of button to use when, settings, jobs, plugins and tests |
+| [groundwork for bots](https://github.com/kaanxsrd/groundwork/blob/main/docs/backend.md) | Recipes for cooldowns, temporary bans, raids, leaderboards and webhooks |
+| [Pictures](tools/readme-images/index.ts) | How the images on this page are drawn from what the bot really answers |
+
 ## License
 
-[GPL-3.0](LICENSE). The icons are [Phosphor](https://phosphoricons.com), under [MIT](assets/emojis/README.md).
+[GNU General Public License v3.0](LICENSE) © Vante. The icons are [Phosphor](https://phosphoricons.com), under the [MIT License](assets/emojis/README.md).
+
+<div align="center">
+<br>
+<sub>Built for everyone who has ever copied their last bot to start the next one.</sub>
+</div>

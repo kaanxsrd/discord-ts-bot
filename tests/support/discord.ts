@@ -26,7 +26,7 @@ const ADMIN_ROLE = '100000000000000004';
 const APP = '100000000000000005';
 
 const user = (id: string, username: string, bot = false) => ({ id, username, discriminator: '0', global_name: null, avatar: null, bot });
-export const bot = user(APP, 'testbot', true);
+export const bot = user(APP, 'my-bot', true);
 export const admin = user('100000000000000011', 'ada');
 export const alice = user('100000000000000012', 'alice');
 export const bob = user('100000000000000013', 'bob');
