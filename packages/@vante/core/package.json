@@ -1,0 +1,18 @@
+{
+	"name": "@vante/core",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"@plugin/emoji-sync": "workspace:*",
+		"@repo/db": "workspace:*",
+		"@repo/env": "workspace:*",
+		"@vante/builders": "workspace:*",
+		"@vante/loaders": "workspace:*",
+		"@vante/logs": "workspace:*",
+		"discord.js": "catalog:",
+		"drizzle-orm": "catalog:"
+	}
+}

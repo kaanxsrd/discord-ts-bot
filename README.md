@@ -1,130 +1,132 @@
-<p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=auto&height=300&section=header&text=Vaneta%20Bot&fontSize=90&animation=fadeIn&fontAlignY=38&desc=A%20blazing-fast%20Discord%20bot%20built%20with%20TypeScript,%20Bun%20and%20Drizzle.&descAlignY=55&descAlign=50" alt="Vaneta Bot banner" />
-</p>
+# discord-ts-bot
 
-> [!NOTE]
-> Vaneta is under active development. Expect frequent updates while we stabilise the core feature set and infrastructure.
+A template for Discord bots on [Bun](https://bun.sh), in TypeScript. Clone it, put in a token, and write commands.
 
-## Features
+- **A file is a command.** `app/commands/(general)/ping.ts` is `/ping`, and the same goes for buttons, modals, context menus, events and crons.
+- **One command, both ways.** Declare the options once: it works as `/purge 20` and as `!purge 20`, with the same code.
+- **Components V2 replies** with a small builder, and panels that survive restarts without any handler code.
+- **Postgres is the only service.** [Drizzle](https://orm.drizzle.team) for your tables, and [groundwork](https://github.com/kaanxsrd/groundwork) for server settings, durable jobs and the audit log. No Redis.
+- **Hot reload** that swaps commands without reconnecting, and keeps the old version when you save a typo.
+- **Testable without a token.** `bun test` runs the whole bot against a fake Discord and a real database.
 
-- Modular command, context, and event system for Discord.js v14
-- Type-safe configuration powered by `@t3-oss/env-core` and Zod
-- PostgreSQL database access through Drizzle ORM with automatic migrations at boot
-- Bun-first toolchain for fast installs, hot reload, and production builds
-- Biome-driven linting/formatting and Husky-managed Git hooks
+## Start
 
-## Quick Start Guide
+You need [Bun](https://bun.sh) 1.4.2 or newer, and Docker or a Postgres of your own.
 
-Follow these steps for a clean setup on a fresh machine.
-
-### 1. Requirements
-
-- [Bun](https://bun.sh/) 1.1 or newer  
-- Node.js 20+ (optional but recommended for tooling)
-- A running PostgreSQL instance (local Docker container or hosted service)
-- Discord bot token with the proper gateway intents enabled
-
-### 2. Clone and Install
-
-```bash
-git clone https://github.com/kaanxsrd/discord-ts-bot.git
-cd discord-ts-bot
-bun install
-```
-
-### 3. Configure Environment
-
-Copy the example file and fill in your credentials:
-
-```bash
+```sh
+bun create kaanxsrd/discord-ts-bot my-bot
+cd my-bot
 cp .env.example .env
 ```
 
-Update `.env` with the following values:
+1. In the [Developer Portal](https://discord.com/developers/applications), create an application. Under **Bot**, reset the token and put it in `.env` as `BOT_TOKEN`. On the same page, turn on **Server Members Intent** and **Message Content Intent**.
+2. Under **OAuth2 → URL Generator**, choose `bot` and `applications.commands`, and give it the permissions View Channels, Send Messages, Manage Messages and Read Message History. Open the link to add the bot to a server.
+3. Put your own Discord id in `.env` as `ROOT_USER_IDS`, if you want to use `!eval`.
+4. Start Postgres, create the tables, and run the bot:
 
-```
-DISCORD_BOT_TOKEN=your_bot_token
-DEVELOPER_GUILD_ID=your_dev_guild_id
-DEVELOPER_USER_ID=your_discord_id
-DATABASE_URL=postgres://user:password@host:5432/database
-```
-
-> The bot only supports PostgreSQL. Ensure `DATABASE_URL` points to a reachable database before starting.
-
-### 4. Prepare the Database
-
-Generate SQL migrations (only needed after schema changes):
-
-```bash
-bun run db:generate
+```sh
+docker compose up -d postgres
+bun db:migrate
+bun dev
 ```
 
-Push the schema to your database:
+Try `/ping`, `/help`, `/settings` and `/remind add`.
 
-```bash
-bun run db:push
+## What's in it
+
+```
+apps/bot/src/
+├── main.ts            the bot: its token, intents and plugins
+├── middleware.ts      runs around every command: permissions, rootOnly
+├── context.ts         what this app adds to ctx
+└── app/
+    ├── commands/      (general)/ping.ts → /ping, remind/add.ts → /remind add
+    ├── components/    reminder/cancel.ts → every button with the id reminder:cancel:…
+    ├── contexts/      report-message.ts → right-click a message → Report Message
+    ├── modals/        the form and the code that reads it, in one file
+    ├── events/        one file per listener
+    ├── crons/         one file per schedule
+    └── utils/         shared by the files above: import … from '#utils'
+
+packages/
+├── @vante/            the framework: core, builders, loaders, logs
+├── @plugin/           features an app can install: emoji-sync, reminders
+└── @repo/             db (tables, settings, groundwork), env, utils (panels, pages)
+
+assets/emojis/         an image here is an emoji in code: appEmojis.approve
+scripts/               supervisor, migrations, icons
+tests/                 the bot against a fake Discord
 ```
 
-Migrations are also executed automatically during application startup, so future schema changes are applied on-the-fly if the migration folder is present.
+Each example shows one thing:
 
-### 5. Run the Bot
+| File | Shows |
+| --- | --- |
+| `commands/(general)/ping.ts` | The smallest command, and a button that runs it again |
+| `commands/(general)/help.ts` | Autocomplete, and a menu that fills in an option |
+| `commands/(admin)/settings.ts` | Server settings, and a panel with its handlers in the command |
+| `commands/(moderation)/purge.ts` | Permissions, a confirmation, the audit log |
+| `commands/(utility)/remind/` | Subcommands, pages, a plugin, a durable job |
+| `commands/(root)/eval.ts` | A command only you can run |
+| `contexts/report-message.ts`, `modals/report.ts` | A context menu that opens a modal, and log cards |
+| `components/reminder/cancel.ts` | A button that still works after a restart |
 
-- Development with hot reload:
+Delete what you don't need. For reminders that's `commands/(utility)/remind/`, `components/reminder/`, `packages/@plugin/reminders/`, `tests/reminders.test.ts`, the table in `packages/@repo/db/src/schema/`, and the lines that name them in `main.ts`, `schema/index.ts` and the two `package.json` files. Then run `bun install` and `bun db:generate`.
 
-```bash
-bun run dev
+How the pieces work, and when to use which, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+
+## A command
+
+```ts
+// apps/bot/src/app/commands/(fun)/dice.ts
+import { Container, defineCommand, replay } from '@vante/core';
+
+export default defineCommand({
+	description: 'Rolls a die',
+	options: [{ name: 'sides', type: 'integer', description: 'How many sides', min: 2, max: 1000 }],
+	async execute(ctx) {
+		const sides = ctx.options.getInteger('sides') ?? 6;
+		const roll = 1 + Math.floor(Math.random() * sides);
+
+		const again = replay('dice', ctx.user.id).button({ label: 'Roll again' }, { sides });
+		await ctx.respond.reply(new Container().addHeading(`You rolled ${roll}`).addButtons(again));
+	},
+});
 ```
 
-- Production-style run:
+Save it. `bun dev` registers `/dice`, `!dice 20` works too, and the button needs nothing more.
 
-```bash
-bun run start
+## Commands
+
+| | |
+| --- | --- |
+| `bun dev` | Runs the bot, and reloads `app/` when you save |
+| `bun check` | Formats, lints and type-checks |
+| `bun test` | Runs the tests in a temporary database on your Postgres |
+| `bun db:generate` | Writes a migration after you change a table |
+| `bun db:migrate` | Applies migrations |
+| `bun db:studio` | Opens the database in a browser |
+| `bun emojis` | Draws the icons listed in `scripts/emojis.ts` |
+| `bun start` | Production: applies migrations, then runs every bot and restarts one that crashes |
+
+## Another bot in the same repo
+
+Copy `apps/bot` to `apps/music`, and change the `name` in its `package.json` and `main.ts`. Give it a token of its own, such as `MUSIC_TOKEN`, in `main.ts` and `.env`. Then run `bun install`.
+
+`bun dev` and `bun start` run both, each in its own process. They share the packages, the database and the server settings, including the prefix, so keep each command in only one of them: both would answer `!ping`.
+
+## Deploy
+
+On any machine with Docker, with `.env` filled in:
+
+```sh
+docker compose up -d --build
 ```
 
-The bot initialises the database pool, runs pending migrations, loads commands/contexts/events, and finally logs into Discord using your token.
+That runs Postgres and the bot, applies migrations on each start, and restarts both after a reboot. Set `POSTGRES_PASSWORD` in `.env` before the first start, with letters and digits only, since it becomes part of a URL. Postgres is only reachable from the machine itself.
 
-## Docker Workflow
-
-Prefer containers? A ready-to-go Docker Compose setup is included.
-
-1. Ensure Docker Desktop (or an equivalent runtime) is running.  
-2. Copy `.env.example` to `.env` and set the values as described above.  
-3. Launch the services:
-
-```bash
-docker compose up --build
-```
-
-Docker starts two services:
-
-- `db`: PostgreSQL 16 with credentials matching the default `.env` template
-- `bot`: the Vaneta bot, which waits for the database health check before starting
-
-Data is persisted under `./var/data` and the Postgres volume declared at the bottom of `docker-compose.yml`.
-
-## Available Scripts
-
-| Command | Description |
-| ------- | ----------- |
-| `bun run dev` | Run the bot with hot reload for rapid iteration |
-| `bun run start` | Start the bot in production mode |
-| `bun run typecheck` | Validate TypeScript types without emitting output |
-| `bun run lint` | Run Biome checks |
-| `bun run format` | Format the codebase via Biome |
-| `bun run db:generate` | Generate Drizzle migrations based on schema changes |
-| `bun run db:push` | Apply migrations to the configured Postgres database |
-| `bun run db:studio` | Launch Drizzle Studio for interactive DB exploration |
-
-## Contributing
-
-We welcome contributions! To get started:
-
-1. Fork the repository and create a topic branch from `main`.  
-2. Make your changes, ensuring all lint, type, and format checks pass.  
-3. Open a pull request describing the improvements or fixes.
-
-Please include relevant logs, screenshots, or reproduction steps when reporting issues via [GitHub Issues](https://github.com/kaanxsrd/discord-ts-bot/issues).
+Without Docker, `bun install --production && bun start` with a `DATABASE_URL` does the same. Run it under systemd or whatever keeps your processes alive.
 
 ## License
 
-Distributed under the GPL-3.0 license. See the [LICENSE](./LICENSE) file for more information.
+[GPL-3.0](LICENSE). The icons are [Phosphor](https://phosphoricons.com), under [MIT](assets/emojis/README.md).

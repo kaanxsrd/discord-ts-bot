@@ -1,0 +1,17 @@
+{
+	"name": "bot",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#utils": "./src/app/utils/index.ts",
+		"#utils/*": "./src/app/utils/*"
+	},
+	"dependencies": {
+		"@plugin/reminders": "workspace:*",
+		"@repo/db": "workspace:*",
+		"@repo/env": "workspace:*",
+		"@repo/utils": "workspace:*",
+		"@vante/core": "workspace:*",
+		"discord.js": "catalog:"
+	}
+}

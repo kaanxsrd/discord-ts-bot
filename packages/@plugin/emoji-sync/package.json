@@ -1,0 +1,11 @@
+{
+	"name": "@plugin/emoji-sync",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"discord.js": "catalog:"
+	}
+}
