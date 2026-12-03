@@ -1,0 +1,3 @@
+# LF everywhere, whatever the machine
+* text=auto eol=lf
+*.png binary

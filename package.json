@@ -1,54 +1,54 @@
 {
-	"name": "vaneta",
-	"description": "🚀 A blazing-fast, multipurpose Discord bot built with TypeScript, Bun, and Drizzle. Features include moderation, utility, fun commands, and scalable architecture.",
-	"repository": "github:kaanxsrd/moderation-discord-bot",
+	"name": "discord-ts-bot",
+	"description": "A Discord bot template on Bun: file-based routing, commands that work as slash and prefix, Components V2, Postgres with Drizzle, and durable jobs with groundwork.",
+	"repository": "github:kaanxsrd/discord-ts-bot",
 	"author": "Kaan 'Vante' Karahanlı <contact@vante.app>",
-	"homepage": "https://vante.app/",
-	"version": "1.0.0",
-	"license": "GPL-3.0",
-	"type": "module",
+	"homepage": "https://github.com/kaanxsrd/discord-ts-bot",
 	"private": true,
-	"scripts": {
-		"dev": "bun --hot run src/index.ts",
-		"start": "bun run src/index.ts",
-		"format": "bunx biome format",
-		"lint": "bunx biome check",
-		"fix": "bunx biome check --write --unsafe",
-		"typecheck": "bunx tsc --noEmit",
-		"check": "bunx biome check --write",
-		"ci:check": "bunx biome check && bunx tsc --noEmit",
-		"prepare": "husky install",
-		"db:generate": "bunx drizzle-kit generate",
-		"db:push": "bunx drizzle-kit push",
-		"db:studio": "bunx drizzle-kit studio"
+	"license": "GPL-3.0-only",
+	"type": "module",
+	"packageManager": "bun@1.4.2",
+	"workspaces": {
+		"packages": [
+			"apps/*",
+			"packages/*/*"
+		],
+		"catalog": {
+			"@vantedev/groundwork": "1.2.0",
+			"discord.js": "14.28.1",
+			"drizzle-orm": "0.45.4",
+			"zod": "4.6.7"
+		}
 	},
-	"dependencies": {
-		"@t3-oss/env-core": "^0.13.8",
-		"drizzle-orm": "^0.32.0",
-		"discord.js": "^14.23.2",
-		"dotenv": "^16.4.5",
-		"pg": "^8.11.5",
-		"signale": "^1.4.0",
-		"zod": "^4.1.12"
+	"scripts": {
+		"dev": "bun scripts/manifest.ts && bun scripts/preflight.ts && NODE_ENV=development bun scripts/supervise.ts",
+		"start": "bun scripts/preflight.ts && bun scripts/migrate.ts && NODE_ENV=production bun scripts/supervise.ts",
+		"emojis": "bun scripts/emojis.ts && bun scripts/manifest.ts",
+		"db:generate": "bunx drizzle-kit generate --config packages/@repo/db/drizzle.config.ts",
+		"db:migrate": "bun scripts/migrate.ts",
+		"db:studio": "bunx drizzle-kit studio --config packages/@repo/db/drizzle.config.ts",
+		"check": "bun scripts/manifest.ts && bunx biome check --write . && bunx tsc --noEmit",
+		"test": "bun test"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.2.6",
-		"@types/bun": "latest",
-		"@types/pg": "^8.15.6",
-		"@types/signale": "^1.4.7",
-		"drizzle-kit": "^0.22.4",
-		"husky": "^8.0.0"
+		"@biomejs/biome": "2.6.10",
+		"@phosphor-icons/core": "2.1.1",
+		"@resvg/resvg-js": "2.6.2",
+		"@types/bun": "1.4.2",
+		"drizzle-kit": "0.31.11",
+		"typescript": "7.0.2"
 	},
-	"peerDependencies": {
-		"typescript": "^5"
-	},
-	"signale": {
-		"displayScope": true,
-		"displayBadge": true,
-		"displayDate": true,
-		"displayFilename": false,
-		"displayLabel": true,
-		"displayTimestamp": true,
-		"underlineLabel": true
+	"dependencies": {
+		"@plugin/emoji-sync": "workspace:*",
+		"@plugin/reminders": "workspace:*",
+		"@repo/db": "workspace:*",
+		"@repo/env": "workspace:*",
+		"@repo/utils": "workspace:*",
+		"@vante/builders": "workspace:*",
+		"@vante/core": "workspace:*",
+		"@vante/loaders": "workspace:*",
+		"@vante/logs": "workspace:*",
+		"discord.js": "catalog:",
+		"drizzle-orm": "catalog:"
 	}
 }

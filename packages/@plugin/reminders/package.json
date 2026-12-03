@@ -1,0 +1,14 @@
+{
+	"name": "@plugin/reminders",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"dependencies": {
+		"@repo/db": "workspace:*",
+		"@vante/core": "workspace:*",
+		"discord.js": "catalog:",
+		"drizzle-orm": "catalog:"
+	}
+}
