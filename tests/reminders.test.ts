@@ -51,9 +51,15 @@ test('a reminder is stored with its job, survives, and reaches its owner once', 
 	expect(reminder?.text).toBe('take the "good" pizza\nout of the oven');
 	expect(Math.round(((reminder?.remindAt.getTime() ?? 0) - Date.now()) / 60_000)).toBe(120);
 
-	// two hours later; the first attempt fails, and is tried again
+	// two hours later; the first attempt fails, and is tried again. The worker sleeps until a job is
+	// due or it's notified, so this notifies it, as enqueueing does
 	const due = () =>
-		db.execute(sql`update gw_jobs set run_at = now() - interval '1 second' where type = 'reminders.reminder.deliver' and status = 'pending'`);
+		db.execute(sql`
+			with due as (
+				update gw_jobs set run_at = now() - interval '1 second'
+				where type = 'reminders.reminder.deliver' and status = 'pending' returning type
+			)
+			select pg_notify('gw_jobs', type) from due`);
 	discord.fail.set(`POST /channels/${CHANNEL}/messages`, 40062);
 	await due();
 	while (discord.fail.size) await Bun.sleep(10);
