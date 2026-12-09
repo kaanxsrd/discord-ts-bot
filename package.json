@@ -28,13 +28,15 @@
 		"db:migrate": "bun scripts/migrate.ts",
 		"db:studio": "bunx drizzle-kit studio --config packages/@repo/db/drizzle.config.ts",
 		"check": "bun scripts/manifest.ts && bunx biome check --write . && bunx tsc --noEmit",
-		"test": "bun test"
+		"test": "bun test",
+		"gw": "groundwork"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
 		"@phosphor-icons/core": "2.1.1",
 		"@resvg/resvg-js": "2.6.2",
 		"@types/bun": "1.4.2",
+		"@vantedev/groundwork": "catalog:",
 		"drizzle-kit": "0.31.11",
 		"typescript": "7.0.2"
 	},

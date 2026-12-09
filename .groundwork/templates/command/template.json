@@ -1,0 +1,132 @@
+{
+	"description": "A command, slash and prefix from one file",
+	"nameHint": "the command, or command/subcommand: ban, remind/add",
+	"prompts": [
+		{
+			"name": "category",
+			"message": "Category (its folder)",
+			"type": "text",
+			"default": "general",
+			"pattern": "^[a-z0-9-]+$"
+		},
+		{
+			"name": "description",
+			"message": "Description",
+			"type": "text",
+			"default": "{{title}}",
+			"pattern": "^.{1,100}$"
+		},
+		{
+			"name": "options",
+			"message": "Options",
+			"type": "multiselect",
+			"choices": [
+				{
+					"value": "integer",
+					"label": "count",
+					"hint": "integer"
+				},
+				{
+					"value": "number",
+					"label": "amount",
+					"hint": "number"
+				},
+				{
+					"value": "boolean",
+					"label": "enabled",
+					"hint": "boolean"
+				},
+				{
+					"value": "user",
+					"label": "user"
+				},
+				{
+					"value": "channel",
+					"label": "channel"
+				},
+				{
+					"value": "role",
+					"label": "role"
+				},
+				{
+					"value": "mentionable",
+					"label": "target",
+					"hint": "a member or a role"
+				},
+				{
+					"value": "attachment",
+					"label": "file",
+					"hint": "attachment"
+				},
+				{
+					"value": "string",
+					"label": "text",
+					"hint": "by prefix, takes the rest of the message"
+				}
+			]
+		},
+		{
+			"name": "aliases",
+			"message": "Prefix aliases",
+			"type": "list",
+			"pattern": "^[a-z0-9-]+$"
+		},
+		{
+			"name": "permission",
+			"message": "Permission a member needs",
+			"type": "select",
+			"choices": [
+				{
+					"value": "none",
+					"label": "none"
+				},
+				{
+					"value": "ManageMessages",
+					"label": "Manage Messages"
+				},
+				{
+					"value": "ModerateMembers",
+					"label": "Timeout Members"
+				},
+				{
+					"value": "KickMembers",
+					"label": "Kick Members"
+				},
+				{
+					"value": "BanMembers",
+					"label": "Ban Members"
+				},
+				{
+					"value": "ManageRoles",
+					"label": "Manage Roles"
+				},
+				{
+					"value": "ManageGuild",
+					"label": "Manage Server"
+				},
+				{
+					"value": "Administrator",
+					"label": "Administrator"
+				}
+			],
+			"default": "none"
+		},
+		{
+			"name": "cooldown",
+			"message": "Cooldown in seconds",
+			"type": "text",
+			"default": "3",
+			"pattern": "^\\d+$"
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.bot}}/src/app/commands/({{category}})/{{path}}.ts",
+			"from": "command.ts.tpl"
+		}
+	],
+	"next": [
+		"bun dev registers new slash commands with Discord when the bot starts",
+		"{{#if path != base}}A command with subcommands gets its description from an index.ts next to them{{/if}}"
+	]
+}

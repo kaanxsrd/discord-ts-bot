@@ -1,0 +1,36 @@
+{
+	"description": "A modal: its form and what happens when it's sent, in one file",
+	"nameHint": "its id, such as appeal or ban-appeal",
+	"prompts": [
+		{
+			"name": "heading",
+			"message": "Title",
+			"type": "text",
+			"default": "{{title}}",
+			"pattern": "^.{1,45}$"
+		},
+		{
+			"name": "fields",
+			"message": "Fields",
+			"type": "list",
+			"default": "reason",
+			"pattern": "^[a-zA-Z][a-zA-Z0-9-]*$"
+		},
+		{
+			"name": "params",
+			"message": "Values it carries in its customId",
+			"type": "list",
+			"pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.bot}}/src/app/modals/{{path}}.ts",
+			"from": "modal.ts.tpl"
+		}
+	],
+	"next": [
+		"Open it first thing in a slash command, a context menu or a button: ctx.respond.showModal({{camel}}{{#if params}}, { … }{{/if}})",
+		"A prefix command can't open a modal: mark the command slashOnly"
+	]
+}

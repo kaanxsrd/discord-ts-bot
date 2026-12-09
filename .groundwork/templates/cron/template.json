@@ -1,0 +1,26 @@
+{
+	"description": "A cron in this process, for work that may be skipped while the bot is down",
+	"nameHint": "what it does, such as refresh-stats",
+	"prompts": [
+		{
+			"name": "pattern",
+			"message": "When (crontab, or @hourly, @daily…)",
+			"type": "text",
+			"default": "*/30 * * * *",
+			"pattern": "^(@[a-z]+|\\S+( \\S+){4})$"
+		},
+		{
+			"name": "timezone",
+			"message": "Time zone (empty for the machine's)",
+			"type": "text",
+			"default": ""
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.bot}}/src/app/crons/{{kebab}}.ts",
+			"from": "cron.ts.tpl"
+		}
+	],
+	"next": ["Work that must not be skipped is a schedule: bunx groundwork make plugin <name> --set schedule=true"]
+}

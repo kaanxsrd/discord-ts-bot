@@ -107,7 +107,7 @@ export function reminders() {
 }
 ```
 
-After that, `bot.reminders` is there in every command, event and cron. The type is visible to every app in the repo, but the value only exists in the ones that list the plugin.
+After that, `bot.reminders` is there in every command, event and cron. `bun gw make plugin <name>` writes a new one, with a job or a schedule if you like, and lists it in the app's `package.json` and `main.ts`. The type is visible to every app in the repo, but the value only exists in the ones that list the plugin.
 
 Plugins are installed before login. Define jobs then, and don't touch Discord until they run.
 

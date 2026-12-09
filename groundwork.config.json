@@ -1,0 +1,14 @@
+{
+	"preset": "backend",
+	"paths": {
+		"bot": "apps/bot",
+		"plugins": "packages/@plugin",
+		"schema": "packages/@repo/db/src/schema",
+		"schemaIndex": "packages/@repo/db/src/schema/index.ts"
+	},
+	"imports": {
+		"groundwork": "@repo/db",
+		"db": "@repo/db"
+	},
+	"builtins": ["table"]
+}

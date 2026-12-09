@@ -1,0 +1,28 @@
+{
+	"description": "A button or select menu that still works after a restart",
+	"nameHint": "its id as folders: shop/buy handles the customId shop:buy",
+	"prompts": [
+		{
+			"name": "type",
+			"message": "Kind",
+			"type": "select",
+			"choices": ["button", "string-select", "user-select", "role-select", "channel-select", "mentionable-select"]
+		},
+		{
+			"name": "params",
+			"message": "Values the customId carries after the id",
+			"type": "list",
+			"default": "id",
+			"pattern": "^[a-zA-Z][a-zA-Z0-9]*$"
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.bot}}/src/app/components/{{path}}.ts",
+			"from": "component.ts.tpl"
+		}
+	],
+	"next": [
+		"{{#if type == \"button\"}}Send {{camel}}Button(…) in a message; a click comes back to this file{{else}}Give the menu the customId of this file's path with : between the parts{{/if}}"
+	]
+}

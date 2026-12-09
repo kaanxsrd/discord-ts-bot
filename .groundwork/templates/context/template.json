@@ -1,0 +1,33 @@
+{
+	"description": "A context menu: right-click a user or a message, then Apps",
+	"nameHint": "its name in kebab case: report-message shows as Report Message",
+	"prompts": [
+		{
+			"name": "type",
+			"message": "On",
+			"type": "select",
+			"choices": [
+				{
+					"value": "user",
+					"label": "a user"
+				},
+				{
+					"value": "message",
+					"label": "a message"
+				}
+			]
+		},
+		{
+			"name": "ephemeral",
+			"message": "Only the one who used it sees the answer?",
+			"type": "confirm",
+			"default": true
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.bot}}/src/app/contexts/{{kebab}}.ts",
+			"from": "context.ts.tpl"
+		}
+	]
+}
