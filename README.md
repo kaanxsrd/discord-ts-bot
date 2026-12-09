@@ -163,6 +163,8 @@ export default defineCommand({
 
 Save it. `bun dev` registers `/dice`, `!dice 20` works too, and the button needs nothing more. That's the picture at the top.
 
+Or have the file written: `bun gw make command dice` asks for its category, options, aliases, permission and cooldown. `bun gw make` also writes components, modals, context menus, events, crons, tables, and plugins with a job or a schedule, already added to `main.ts`. The templates are in `.groundwork/templates`, to change or to add your own.
+
 <img alt="The log of bun dev: a new file is loaded in milliseconds, a typo is reported while the previous version keeps running, and the fixed file is loaded again" src="docs/assets/reload.webp" width="100%">
 
 ## What's in it
@@ -217,6 +219,9 @@ tools/readme-images/   draws the pictures above
 | | |
 | --- | --- |
 | `bun dev` | Runs the bot, and reloads `app/` when you save |
+| `bun gw make` | Writes a command, component, modal, context menu, event, cron, plugin or table |
+| `bun gw ui` | Jobs, schedules and the audit log, live in the terminal |
+| `bun gw doctor` | Checks the database, groundwork's tables, and that jobs and schedules run |
 | `bun check` | Formats, lints and type-checks |
 | `bun test` | Runs the tests in a temporary database on your Postgres |
 | `bun db:generate` | Writes a migration after you change a table |
@@ -229,7 +234,7 @@ tools/readme-images/   draws the pictures above
 
 Copy `apps/bot` to `apps/music`, and change the `name` in its `package.json` and `main.ts`. Give it a token of its own, such as `MUSIC_TOKEN`, in `main.ts` and `.env`. Then run `bun install`.
 
-`bun dev` and `bun start` run both, each in its own process. They share the packages, the database and the server settings, including the prefix, so keep each command in only one of them: both would answer `!ping`.
+`bun gw make` writes into `apps/bot`: change `paths.bot` in `groundwork.config.json` to write into the other one. `bun dev` and `bun start` run both, each in its own process. They share the packages, the database and the server settings, including the prefix, so keep each command in only one of them: both would answer `!ping`.
 
 ## Deploy
 

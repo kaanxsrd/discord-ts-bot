@@ -12,7 +12,10 @@ await new Bot({
 	name: 'bot',
 	token: env.BOT_TOKEN,
 	root: import.meta.dir,
-	plugins: [reminders()],
+	plugins: [
+		reminders(),
+		// `bunx groundwork make plugin <name>` adds new ones here
+	],
 	presence: presenceFromEnv(),
 	rootUserIds: env.ROOT_USER_IDS.split(',').map((id) => id.trim()),
 	intents: [

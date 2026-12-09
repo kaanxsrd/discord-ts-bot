@@ -1,0 +1,58 @@
+{
+	"description": "A plugin: a manager on bot.<name> in every command, event and cron, with a job or a schedule",
+	"nameHint": "what it manages, such as giveaways",
+	"prompts": [
+		{
+			"name": "job",
+			"message": "With a job, for work that has to happen later?",
+			"type": "confirm",
+			"default": false
+		},
+		{
+			"name": "schedule",
+			"message": "With a schedule, for work that has to happen regularly?",
+			"type": "confirm",
+			"default": false
+		},
+		{
+			"name": "every",
+			"message": "How often",
+			"type": "text",
+			"default": "1h",
+			"when": "schedule",
+			"pattern": "^\\d+(s|m|h|d)$"
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.plugins}}/{{kebab}}/package.json",
+			"from": "package.json.tpl"
+		},
+		{
+			"path": "{{paths.plugins}}/{{kebab}}/src/index.ts",
+			"from": "index.ts.tpl"
+		},
+		{
+			"path": "{{paths.plugins}}/{{kebab}}/src/{{kebab}}.ts",
+			"from": "manager.ts.tpl"
+		}
+	],
+	"inject": [
+		{
+			"path": "{{paths.bot}}/package.json",
+			"content": "\t\t\"@plugin/{{kebab}}\": \"workspace:*\",",
+			"after": "\"dependencies\": {"
+		},
+		{
+			"path": "{{paths.bot}}/src/main.ts",
+			"content": "import { {{camel}} } from '@plugin/{{kebab}}';",
+			"before": "/^import /"
+		},
+		{
+			"path": "{{paths.bot}}/src/main.ts",
+			"content": "\t\t{{camel}}(),",
+			"before": "make plugin"
+		}
+	],
+	"next": ["bun install, to link @plugin/{{kebab}}", "Then bot.{{camel}} is there in every command, event and cron"]
+}

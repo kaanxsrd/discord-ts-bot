@@ -1,0 +1,26 @@
+{
+	"description": "A handler for a Discord event",
+	"nameHint": "the event in kebab case: message-create, guild-member-update, client-ready",
+	"prompts": [
+		{
+			"name": "group",
+			"message": "Folder to group it in (empty for none)",
+			"type": "text",
+			"default": "",
+			"pattern": "^[a-z0-9-]*$"
+		},
+		{
+			"name": "once",
+			"message": "Only the first time it happens?",
+			"type": "confirm",
+			"default": false
+		}
+	],
+	"files": [
+		{
+			"path": "{{paths.bot}}/src/app/events/{{#if group}}({{group}})/{{/if}}{{kebab}}.ts",
+			"from": "event.ts.tpl"
+		}
+	],
+	"next": ["Some events need an intent in main.ts, and a few also need it turned on in the Developer Portal"]
+}
